@@ -6,81 +6,57 @@ The service is built as a shared library (libhwmoncore.so) and a DBus daemon (hw
 ## Requirements
 - Linux (systemd-based distribution)
 - GCC toolchain
+- Meson + Ninja
 - DBus development libraries
 - Root privileges for installation and service management
 
 ## Build & Installation
-
-### 1. Build Shared Library
-Compile the core hardware monitoring logic as a shared object:
+We use [Meson](https://mesonbuild.com) to generate Ninja files, which we then use to compile and install.  
 ```
-gcc -fPIC -shared hwmon_core.c -o libhwmoncore.so
-```
-
-### 2. Build DBus Service Binary
-Link the DBus service with the shared library:
-```
-gcc hwmon_dbus.c -L. -lhwmoncore -o hwmon_dbus -I.
-```
-
-### 3. Set Runtime Library Path
-Ensure the shared library can be found at runtime:
-```
-export LD_LIBRARY_PATH=.
+meson setup <builddir>
+meson compile -C <builddir>
 ```
 
 ## System Installation
-
-### 4. Install Binary
-Remove any existing binary and install the new one:
+Once we have compiled everything, we can install it using:  
 ```
-sudo rm /usr/local/bin/hwmon_dbus
-sudo cp hwmon_dbus /usr/local/bin/
+sudo meson install -C <builddir>
 ```
 
-### 5. Install systemd Service File
-Install the provided systemd service file:
-```
-sudo cp hwmon.service /etc/systemd/system/hwmon.service
-```
-
-### 6. Reload systemd
-Reload systemd to apply service changes:
+### 2. Reload systemd
+Reload systemd to apply service changes:  
 ```
 sudo systemctl daemon-reload
 ```
 
-### 7. Enable and Start Service
-Enable the service to start at boot and start it immediately:
+### 3. Enable and Start Service
+Enable the service to start at boot and start it immediately:  
 ```
-sudo systemctl enable hwmon
-sudo systemctl start hwmon
+sudo systemctl enable --now hwmon
 ```
 
-### 8. Verify Service Status
-Check that the service is running correctly:
+### 4. Verify Service Status
+Check that the service is running correctly:  
 ```
 sudo systemctl status hwmon
 ```
 
-### 9. Execution / Testing
-
-## Run for Development or Debugging
-# Make sure the shared library is in LD_LIBRARY_PATH
+## Execution / Testing
+When run for development or debugging, make sure the shared library is in `LD_LIBRARY_PATH`  
 ```
-export LD_LIBRARY_PATH=.
-./hwmon_dbus
+cd <builddir>
+LD_LIBRARY_PATH=. ./hwmon_dbus
 ```
 
 ## Run for Development or Debugging
-# Run the daemon
+Run the daemon when installed:  
 ```
 hwmon_dbus
 ```
 
 ## About
-- libhwmoncore.so contains the hardware monitoring core logic.
-- hwmon_dbus exposes sensor data through DBus interfaces.
+- `libhwmoncore.so` contains the hardware monitoring core logic.
+- `hwmon_dbus` exposes sensor data through DBus interfaces.
 - The service is designed to run as a background daemon managed by systemd.
 
 ## Platform Support
