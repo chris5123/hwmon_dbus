@@ -1,4 +1,7 @@
 #include "hwmon_core.h"
+#include "hwmon_types.h"
+
+#include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
 
